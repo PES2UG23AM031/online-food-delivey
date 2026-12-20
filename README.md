@@ -1,64 +1,63 @@
 # Online Food Delivery System
 
-Spring Boot + HTML/JavaScript mini-project aligned with the UML model for an online food delivery platform.
+![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3.5-6DB33F?logo=springboot&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-JPA-4479A1?logo=mysql&logoColor=white)
 
-## Implemented Modules
-
-- Customer registration and login
-- Menu management
-- Order placement, tracking, cancellation, and customer order history
-- Payment processing with card, UPI, and cash on delivery
-- Restaurant and delivery status updates
-- Review submission after delivery
-- Admin views for customers, orders, and customer reviews
+Layered REST backend and web interface for an online food delivery platform built with **Java 17**, **Spring Boot 3.3.5**, **Spring Data JPA**, and **MySQL**.
 
 ## Architecture
 
-- `controller`: REST endpoints
-- `service`: business logic and design pattern implementations
-- `repository`: persistence with Spring Data JPA
-- `model`: JPA entities and enums
-- `dto`: validated request/response payloads
-- `service/payment`: payment Factory, Strategy-style payment methods, and Adapter integration
+Follows a clean layered separation across 9 REST controllers:
 
-## Design Pattern Coverage
-
-- Factory: `PaymentFactory`
-- Adapter: `PaymentGatewayAdapter` with `MockPaymentGatewayAdapter`
-- Behavior/Observer: `OrderStatusObserver` implementations
-- Strategy-style variation: `PaymentMethod` implementations
-
-## Steps To Run Backend
-
-1. Install Java 17.
-2. Install Maven.
-3. Install MySQL and create or allow auto-create for database `food_db`.
-4. Update MySQL username/password in `src/main/resources/application.properties`.
-5. Run:
-
-```bash
-mvn clean install
-mvn spring-boot:run
+```text
+Controller  →  Service (Business Logic & Design Patterns)  →  Repository (Spring Data JPA)  →  MySQL
+     ↕
+    DTO (Validated Request / Response Payloads)  &  Model (JPA Entities & Enums)
 ```
 
-## Steps To Open Frontend
+### Order Lifecycle (8 States)
 
-1. Make sure backend is running on `http://localhost:8080`.
-2. Open `index.html` in your browser.
-3. Use the forms to:
-   - register a customer account
-   - log in as customer, restaurant, delivery agent, or admin
-   - load or add menu items
-   - place and pay for orders
-   - update restaurant and delivery states
-   - cancel orders, view history, and submit reviews
+`PLACED` → `PAYMENT_PENDING` → `CONFIRMED` → `PREPARING` → `READY` → `OUT_FOR_DELIVERY` → `DELIVERED` / `CANCELLED`
 
-## Demo Notes
+### Design Patterns Applied
 
-- A demo restaurant is inserted automatically with `id = 1`.
-- A demo delivery agent is inserted automatically with `id = 1`.
-- Demo menu items are inserted automatically.
-- Demo accounts are created automatically:
-  - `admin / admin123`
-  - `restaurant1 / restaurant123`
-  - `agent1 / agent123`
+- **Factory** — `PaymentFactory` instantiates payment handlers dynamically.
+- **Adapter** — `PaymentGatewayAdapter` + `MockPaymentGatewayAdapter` decouple gateway integration.
+- **Observer** — `OrderStatusObserver` notifies customers, restaurants, and delivery agents on status transitions.
+- **Strategy** — `PaymentMethod` implementations for Card, UPI, and Cash on Delivery.
+
+## REST Controllers
+
+- `AuthController` — Registration & role-based login
+- `CustomerController` — Customer profile & order history
+- `RestaurantController` & `MenuController` — Catalog & menu management
+- `OrderController` — Order placement, tracking & cancellation
+- `PaymentController` — Card, UPI & Cash on Delivery checkout
+- `DeliveryController` — Delivery agent status updates
+- `ReviewController` — Post-delivery ratings & reviews
+- `AdminController` — Admin views for customers, orders & reviews
+
+## Quick Start
+
+1. Ensure **Java 17**, **Maven**, and **MySQL** are installed.
+2. Provide your MySQL password via environment variable (defaults to `root` and auto-creates `food_db`):
+
+   ```bash
+   export DB_USER=root
+   export DB_PASS=your_mysql_password
+   mvn clean install
+   mvn spring-boot:run
+   ```
+
+   *(Windows PowerShell: `$env:DB_PASS="your_mysql_password"`)*
+
+3. Open `index.html` in your browser once the API is running on `http://localhost:8080`.
+
+### Seeded Demo Accounts
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Admin | `admin` | `admin123` |
+| Restaurant | `restaurant1` | `restaurant123` |
+| Delivery Agent | `agent1` | `agent123` |
